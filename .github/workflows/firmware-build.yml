@@ -16,7 +16,7 @@ jobs:
       - name: Install PlatformIO
         run: pip install platformio
       - name: Prepare local headers
-        run: ./tools/prepare.sh
+        run: bash tools/prepare.sh
       - name: Build KIT-001
         run: pio run -e kit001
       - name: Build KIT-002

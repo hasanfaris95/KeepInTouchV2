@@ -138,6 +138,7 @@ static esp_err_t statusHandler(httpd_req_t *req) {
     ",\"radioTxBytes\":" + String(radioBytesTx) +
     ",\"radioTx\":" + String(radioFramesTx) +
     ",\"radioCrcErrors\":" + String(radioCrcErrors) +
+    ",\"radioAcksRx\":" + String(radioAcksRx) +
     ",\"peerOnline\":" + String(lastPeerSeenMs && millis()-lastPeerSeenMs<PEER_TIMEOUT_MS ? "true" : "false") +
     ",\"peerLastSeenMs\":" + String(lastPeerSeenMs ? millis()-lastPeerSeenMs : 0xFFFFFFFFUL) +
     ",\"peerRxFrames\":" + String(peerFramesRx) +

@@ -1,0 +1,118 @@
+:root{color-scheme:dark;--bg:#0c1711;--panel:#14221a;--panel2:#1a2c21;--line:#293d30;--text:#edf5ef;--muted:#93a699;--green:#69d99b;--green2:#2b8054;--amber:#e5b75f;--red:#f16e72}*{box-sizing:border-box}html,body{height:100%;width:100%;margin:0;overflow:hidden}body{background:var(--bg);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}.app-shell{height:100dvh;min-height:0;display:flex;overflow:hidden;background:radial-gradient(ellipse at 72% -18%,#1a3323 0,transparent 43%),var(--bg)}.sidebar{width:246px;flex:0 0 246px;height:100%;padding:28px 17px 18px;border-right:1px solid var(--line);background:rgba(13,25,17,.94);display:flex;flex-direction:column}.brand{display:flex;align-items:center;gap:11px;padding:0 10px 38px}.brand-mark{width:39px;height:39px;border-radius:12px;background:#214a33;color:var(--green);display:grid;place-items:center;font-size:28px}.brand b{display:block;font-size:16px;letter-spacing:-.4px}.brand small,.nav-label,.eyebrow{display:block;color:var(--muted);font-size:9px;font-weight:800;letter-spacing:.16em}.brand small{margin-top:4px;font-size:8px}.nav-label{padding:0 12px 11px}.main-nav{display:grid;gap:5px}.nav-item{border:0;background:transparent;color:#aab9ae;border-radius:11px;display:flex;align-items:center;gap:12px;text-align:left;padding:12px;width:100%;font:inherit;font-weight:600;font-size:13px;cursor:pointer}.nav-item:hover{background:#18291f;color:var(--text)}.nav-item.active{background:#1c3426;color:var(--green)}.nav-icon{font-size:19px;width:22px;text-align:center}.nav-dot{margin-left:auto;width:5px;height:5px;border-radius:50%;background:var(--green)}.sidebar-spacer{flex:1}.sidebar-foot{margin-top:17px;padding:15px 10px 0;border-top:1px solid var(--line);display:flex;align-items:center;gap:9px;color:var(--muted);font-size:11px}.pulse,.online-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#65776a}.pulse.online,.online-dot{background:var(--green);box-shadow:0 0 10px #69d99a55}.workspace{height:100%;min-width:0;flex:1;display:flex;flex-direction:column;overflow:hidden}.topbar{height:78px;flex:0 0 78px;padding:0 35px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;background:#0d1912cc}.top-title{font-size:18px;font-weight:700;margin-top:4px;letter-spacing:-.4px}.top-right{display:flex;align-items:center;gap:15px}.secure-pill,.protocol-tag{border:1px solid var(--line);border-radius:30px;padding:8px 11px;color:#b4c6b8;font-size:9px;font-weight:800;letter-spacing:.12em;display:flex;align-items:center;gap:7px}.secure-pill .pulse{background:var(--green)}.avatar,.contact-avatar{width:35px;height:35px;border-radius:12px;background:#244832;color:var(--green);display:grid;place-items:center;font-weight:800;font-size:11px}.view-stack{flex:1;min-height:0;overflow:hidden;position:relative}.view{display:none;height:100%;min-height:0;overflow:hidden}.view.active{display:flex;flex-direction:column}.conversation-head{height:84px;flex:0 0 84px;padding:0 34px;border-bottom:1px solid #203329;display:flex;align-items:center;justify-content:space-between}.contact{display:flex;align-items:center;gap:12px}.contact-avatar{width:42px;height:42px;font-size:25px}.contact h1,.page-heading h1{font-size:19px;letter-spacing:-.5px;margin:0 0 5px}.contact p{margin:0;color:var(--muted);font-size:11px;display:flex;align-items:center;gap:7px}.protocol-tag{color:var(--green);font-size:8px}.chat-area{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:24px max(28px,calc((100% - 820px)/2));display:flex;flex-direction:column;gap:11px;scrollbar-color:#365440 transparent;scrollbar-width:thin}.empty-state{margin:auto;text-align:center;max-width:280px;color:var(--muted)}.empty-symbol{width:58px;height:58px;margin:0 auto 17px;border:1px solid #365440;border-radius:19px;display:grid;place-items:center;color:var(--green);font-size:35px;background:#14271b}.empty-state b{color:#dce9df;font-size:14px}.empty-state p{font-size:12px;line-height:1.7}.bubble{max-width:min(72%,520px);padding:12px 15px;border-radius:15px;background:#1a2c21;border:1px solid #2a4032;overflow-wrap:anywhere;font-size:13px;line-height:1.55}.bubble.outgoing{align-self:flex-end;background:#1d5538;border-color:#2a7049}.bubble.incoming{align-self:flex-start}.bubble small{display:block;margin-top:6px;color:#b6c9bb;font-size:9px}.composer-wrap{flex:0 0 auto;padding:13px max(28px,calc((100% - 820px)/2)) 17px;border-top:1px solid #203329;background:#0e1a13}.composer{display:flex;gap:9px;padding:7px;border:1px solid #304638;border-radius:15px;background:#15251b}.composer input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:var(--text);padding:9px 11px;font:14px inherit}.composer input::placeholder{color:#778b7d}.composer button,.primary-button{border:0;border-radius:11px;background:var(--green);color:#092014;font-weight:900;cursor:pointer}.composer button{width:42px;height:40px;font-size:23px}.composer button:disabled{opacity:.5}.composer-meta{display:flex;justify-content:space-between;color:#708578;font-size:9px;padding:9px 4px 0}.page-heading{padding:37px 42px 25px;display:flex;justify-content:space-between;align-items:center}.page-heading p{color:var(--muted);font-size:12px;margin:7px 0 0}.section-icon{width:48px;height:48px;border:1px solid var(--line);border-radius:15px;display:grid;place-items:center;color:var(--green);font-size:25px}.location-card,.device-card,.settings-group,.info-panel{margin:0 42px 16px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(140deg,#17291e,#122018);padding:22px;max-width:760px}.location-card-head,.device-card-top{display:flex;justify-content:space-between;align-items:center}.location-card h2,.device-card h2{font-size:20px;margin:8px 0}.gps-indicator{width:9px;height:9px;border-radius:50%;background:#6d7c70}.gps-indicator.fixed{background:var(--green);box-shadow:0 0 12px #69d99a88}.coordinates{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:26px 0 17px}.coordinates small,.device-stats small{display:block;color:var(--muted);font-size:9px;letter-spacing:.13em;margin-bottom:7px}.coordinates b{font-size:17px;font-variant-numeric:tabular-nums}.location-meta{display:flex;justify-content:space-between;color:var(--muted);font-size:10px;padding-bottom:18px}.primary-button{padding:13px 17px;font-size:12px}.subnote{color:var(--muted);font-size:10px;margin:13px 0 0}.info-panel{background:#121f17;padding:18px}.info-panel b{font-size:12px}.info-panel p{font-size:11px;line-height:1.7;color:var(--muted);margin:8px 0 0}.device-large-icon{width:49px;height:49px;border-radius:15px;background:#214832;color:var(--green);display:grid;place-items:center;font-size:30px;margin-right:14px}.device-card-top>div:nth-child(2){margin-right:auto}.device-card-top p{font-size:11px;color:var(--muted);margin:0}.status-badge,.setting-value{font-size:9px;letter-spacing:.1em;color:var(--green);font-weight:800}.device-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;border-top:1px solid var(--line);margin-top:22px;padding-top:18px}.device-stats b{font-size:13px}.network-line{display:flex;align-items:center;gap:16px;margin-top:20px;color:var(--green);font-size:11px;font-weight:800}.network-line i{color:var(--muted)}.settings-group{padding:0 18px}.setting-row{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:18px 0;border-bottom:1px solid var(--line)}.setting-row:last-child{border:0}.setting-row b{display:block;font-size:12px}.setting-row small{display:block;color:var(--muted);font-size:10px;margin-top:5px;line-height:1.5}.setting-value{white-space:nowrap}.setting-value.amber{color:var(--amber)}.build-label{display:block;margin-top:14px;color:#718679;font-size:9px;letter-spacing:.12em}.mobile-nav{display:none}.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#203b2a;border:1px solid #3a6348;border-radius:12px;padding:11px 16px;color:#eaf5ed;font-size:11px;transition:.2s;z-index:5}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:700px){.sidebar{display:none}.topbar{height:65px;flex-basis:65px;padding:0 18px}.secure-pill{font-size:8px;padding:7px}.conversation-head{height:72px;flex-basis:72px;padding:0 17px}.protocol-tag{font-size:7px}.chat-area{padding:18px 15px}.composer-wrap{padding:10px 13px calc(10px + env(safe-area-inset-bottom))}.composer-meta span:last-child{display:none}.mobile-nav{height:64px;flex:0 0 calc(64px + env(safe-area-inset-bottom));padding:6px 8px calc(6px + env(safe-area-inset-bottom));display:flex;justify-content:space-around;border-top:1px solid var(--line);background:#0d1912}.workspace{padding-bottom:0}.view-stack{flex:1}.nav-item{width:auto;flex:1;display:flex;flex-direction:column;justify-content:center;gap:3px;padding:5px;font-size:19px}.mobile-nav .nav-item small{font-size:9px;color:inherit}.mobile-nav .nav-item.active{background:#1c3426}.page-heading{padding:25px 18px 20px}.location-card,.device-card,.settings-group,.info-panel{margin-left:15px;margin-right:15px;padding:17px}.coordinates b{font-size:14px}.device-stats{gap:8px}.device-stats b{font-size:11px}.setting-row{gap:10px}.setting-value{font-size:8px}.bubble{max-width:88%}}
+@media(min-width:701px) and (max-height:620px){.sidebar{padding-top:17px}.brand{padding-bottom:20px}.topbar{height:64px;flex-basis:64px}.conversation-head{height:66px;flex-basis:66px}.page-heading{padding-top:18px;padding-bottom:14px}.location-card,.device-card,.settings-group,.info-panel{padding:15px;margin-bottom:10px}.coordinates{margin:15px 0 10px}.composer-wrap{padding-top:8px;padding-bottom:8px}}
+
+
+
+
+
+/* iOS Safari: prevent automatic focus zoom on form controls.
+   Keep pinch-to-zoom enabled for accessibility. */
+input, textarea, select {
+  font-size: 16px !important;
+}
+
+.composer input {
+  font-size: 16px !important;
+}
+
+
+/* Live GPS diagnostics chart */
+.gps-diagnostics{margin:0 42px 16px;padding:20px 22px;max-width:760px;border:1px solid var(--line);border-radius:18px;background:#121f17}.gps-diagnostics-head{display:flex;align-items:center;justify-content:space-between}.gps-diagnostics h2{font-size:16px;margin:7px 0 0}.gps-live-pill{padding:6px 9px;border-radius:20px;background:#342b1a;color:var(--amber);font-size:8px;font-weight:800;letter-spacing:.1em}.gps-live-pill.receiving{background:#1c3b29;color:var(--green)} .gps-diagnostic-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(95px,1fr));gap:12px;margin:19px 0 12px}.gps-diagnostic-stats small{display:block;color:var(--muted);font-size:8px;letter-spacing:.1em;line-height:1.4;margin-bottom:6px}.gps-diagnostic-stats b{font-size:15px;font-variant-numeric:tabular-nums}.gps-chart-wrap{border:1px solid #263a2d;border-radius:12px;padding:12px 12px 7px;background:#0e1912}.gps-chart-legend{display:flex;gap:15px;flex-wrap:wrap;color:var(--muted);font-size:9px;margin-bottom:5px}.gps-chart-legend span{display:flex;align-items:center;gap:6px}.gps-chart-legend i{display:inline-block;width:8px;height:8px;border-radius:50%}.legend-characters{background:#69d99b}.legend-satellites{background:#e5b75f}#gpsChart{display:block;width:100%;height:150px}.gps-diagnostics .subnote{line-height:1.6}
+@media(max-width:700px){.gps-diagnostics{margin-left:15px;margin-right:15px;padding:17px}.gps-diagnostic-stats{gap:8px}.gps-diagnostic-stats b{font-size:13px}}
+
+
+/* v0.6.4: all information tabs scroll independently inside the fixed app shell.
+   The chat keeps its own message-list scrolling and pinned composer. */
+#view-location,
+#view-devices,
+#view-settings {
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: #365440 transparent;
+  padding-bottom: max(24px, env(safe-area-inset-bottom));
+}
+#view-location > *,
+#view-devices > *,
+#view-settings > * { flex-shrink: 0; }
+
+/* Keep content comfortably readable on short phones and landscape screens. */
+@media (max-width: 700px) {
+  #view-location .page-heading,
+  #view-devices .page-heading,
+  #view-settings .page-heading { padding-top: 20px; padding-bottom: 16px; }
+  #view-location .location-card,
+  #view-location .gps-diagnostics,
+  #view-location .info-panel,
+  #view-devices .device-card,
+  #view-devices .info-panel,
+  #view-settings .settings-group,
+  #view-settings .info-panel { max-width: none; }
+}
+
+
+.peer-card,.radio-diagnostics{margin:0 0 16px;padding:20px 22px;border:1px solid var(--line);border-radius:18px;background:#121f17}.peer-card-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.peer-card-head h2{margin:5px 0;font-size:20px}.peer-card-head p{margin:0;color:var(--muted);font-size:12px}.peer-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}.peer-stats>div{display:flex;flex-direction:column;gap:6px}.peer-stats small{font-size:9px;letter-spacing:.08em;color:var(--muted)}.peer-stats b{font-size:13px}.status-badge.online{color:var(--green);border-color:rgba(105,217,155,.35)}.radio-diagnostics{margin-bottom:16px}@media(max-width:700px){.peer-card,.radio-diagnostics{margin-left:15px;margin-right:15px;padding:17px}.peer-stats{gap:8px}.peer-stats b{font-size:12px}}
+
+/* Unified simple release: restrained light interface, preserving the existing layout. */
+:root{color-scheme:light;--bg:#f7f8f7;--panel:#fff;--panel2:#f2f4f2;--line:#e3e7e3;--text:#202522;--muted:#778078;--green:#28784b;--green2:#236b43;--amber:#a87520;--red:#bd454b}
+body,.app-shell{background:var(--bg);color:var(--text)}.app-shell{background:var(--bg)}
+.sidebar,.topbar,.mobile-nav,.composer-wrap{background:#fff;border-color:var(--line)}.sidebar{background:#fbfcfb}
+.brand-mark,.avatar,.contact-avatar,.device-large-icon,.empty-symbol{background:#edf3ee;color:var(--green)}
+.nav-item{color:#59625b}.nav-item:hover,.nav-item.active,.mobile-nav .nav-item.active{background:#edf4ef;color:#236b43}
+.secure-pill,.protocol-tag{border-color:var(--line);color:#59625b}.secure-pill .pulse{background:#28784b}
+.conversation-head,.composer-wrap{border-color:var(--line)}.chat-area{scrollbar-color:#cbd4cc transparent}
+.empty-state b{color:#303832}.empty-symbol{border-color:#dfe7e0}
+.bubble{background:#fff;border-color:#e2e7e2;color:#252b26;box-shadow:0 1px 2px #17251a08}.bubble.outgoing{background:#eaf4ed;border-color:#d6e8da;color:#203629}.bubble small{color:#78837a}
+.composer{background:#f7f9f7;border-color:#dfe5df}.composer input{color:#202522}.composer input::placeholder{color:#89928b}
+.composer button,.primary-button{background:#28784b;color:#fff}
+.location-card,.device-card,.settings-group,.info-panel,.gps-diagnostics,.peer-card,.radio-diagnostics{background:#fff;border-color:var(--line);box-shadow:0 1px 3px #17251a08}
+.location-card h2,.device-card h2,.peer-card h2{color:#252c27}.gps-chart-wrap{background:#f8faf8;border-color:#e4e9e4}
+.gps-live-pill{background:#f5f0e5;color:#926719}.gps-live-pill.receiving{background:#eaf4ed;color:#28784b}
+.gps-diagnostic-stats b,.coordinates b,.device-stats b,.peer-stats b{color:#202722}.setting-row{border-color:var(--line)}
+.network-line{color:#28784b}.toast{background:#26352b;color:#fff;border-color:#26352b}
+.personal-map{height:190px;position:relative;overflow:hidden;border:1px solid #dfe6df;border-radius:14px;background-color:#f2f5f1;background-image:linear-gradient(30deg,transparent 48%,#e0e8e0 49%,#e0e8e0 51%,transparent 52%),linear-gradient(120deg,transparent 48%,#e0e8e0 49%,#e0e8e0 51%,transparent 52%);background-size:58px 58px}
+.map-grid{position:absolute;inset:0;background-image:linear-gradient(#dce5dc 1px,transparent 1px),linear-gradient(90deg,#dce5dc 1px,transparent 1px);background-size:32px 32px;opacity:.65}
+.map-crosshair{position:absolute;left:50%;top:50%;width:100px;height:100px;transform:translate(-50%,-50%);border:1px solid #8cb79a;border-radius:50%;background:#28784b0d}
+.map-pin{position:absolute;left:50%;top:50%;transform:translate(-50%,-58%);width:30px;height:30px;border:7px solid #fff;border-radius:50%;background:#28784b;box-shadow:0 1px 7px #17251a33}
+.map-label{position:absolute;top:12px;left:13px;font-size:8px;font-weight:800;letter-spacing:.13em;color:#68756b}
+.map-coordinates{position:absolute;bottom:11px;left:13px;font-size:10px;color:#59675c;background:#ffffffd9;padding:5px 8px;border-radius:7px}
+.map-actions{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:9px;color:var(--muted);font-size:10px}.map-actions a,.location-message-link{color:#28784b;text-decoration:none;font-weight:700}
+@media(max-width:700px){.personal-map{height:170px}}
+
+
+/* iPhone Safari: fixed-scale app viewport and restrained page scrolling. */
+html, body, .app-shell {
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+body {
+  touch-action: pan-x pan-y;
+  -webkit-text-size-adjust: 100%;
+}
+button, a {
+  touch-action: manipulation;
+}
+.view-stack {
+  overscroll-behavior: none;
+}
+#view-location, #view-devices, #view-settings {
+  overscroll-behavior: contain;
+}
+
+
+
+
+
+/* White KeepInTouch interface with readable device status cards. */
+:root{color-scheme:light;--bg:#fff;--panel:#fff;--panel2:#f7f9f7;--line:#e4e9e4;--text:#202722;--muted:#707b72;--green:#28784b;--green2:#236b43;--amber:#9b6d1d;--red:#bd454b}
+html,body,.app-shell,.workspace,.view-stack,.view{background:#fff;color:var(--text)}
+.sidebar,.topbar,.mobile-nav,.composer-wrap{background:#fff!important;border-color:var(--line)}
+.location-card,.device-card,.settings-group,.info-panel,.gps-diagnostics,.peer-card,.radio-diagnostics{background:#fff!important;border-color:var(--line)}
+.peer-card{box-shadow:0 1px 3px #17251a0a}
+.gps-chart-wrap{background:#f8faf8;border-color:var(--line)}

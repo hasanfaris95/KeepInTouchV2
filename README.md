@@ -26,8 +26,7 @@ Check `include/config.h` against the actual wiring before powering the board. Ke
 From the repository root:
 
 ```bash
-chmod +x tools/prepare.sh
-./tools/prepare.sh
+bash tools/prepare.sh
 ```
 
 This creates ignored local files:

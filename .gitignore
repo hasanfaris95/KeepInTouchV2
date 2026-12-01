@@ -11,3 +11,9 @@ certs/*.pem
 certs/*.srl
 .vscode/
 include/local_config.h
+
+# Generated local-only setup files
+include/local_config.h
+include/server_credentials.h
+certs/local-server.key
+certs/local-server.crt

@@ -1,0 +1,1 @@
+KeepInTouch V2 — recovered committed baseline; radio diagnostics and offline map work in progress

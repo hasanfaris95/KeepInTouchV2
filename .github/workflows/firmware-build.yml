@@ -1,0 +1,23 @@
+name: KeepInTouch V2 firmware build
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install PlatformIO
+        run: pip install platformio
+      - name: Prepare local headers
+        run: ./tools/prepare.sh
+      - name: Build KIT-001
+        run: pio run -e kit001
+      - name: Build KIT-002
+        run: pio run -e kit002

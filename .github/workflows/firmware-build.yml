@@ -17,6 +17,17 @@ jobs:
         run: pip install platformio
       - name: Prepare local headers
         run: bash tools/prepare.sh
+      - name: Package source ZIP
+        run: |
+          zip -r KeepInTouchV2-source.zip . \
+            -x ".git/*" ".pio/*" "build/*" "include/local_config.h" \
+               "include/server_credentials.h" "certs/*" "*.key" "*.pem"
+      - name: Upload source ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: KeepInTouchV2-source
+          path: KeepInTouchV2-source.zip
+          if-no-files-found: error
       - name: Build KIT-001
         run: pio run -e kit001
       - name: Build KIT-002

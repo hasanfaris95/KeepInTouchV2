@@ -17,7 +17,9 @@ static constexpr size_t MAX_RADIO_FRAME = 14 + MAX_RADIO_PAYLOAD;
 // Half-duplex DX-LR02: stop-and-wait ACKs prevent radio collisions.
 // 5s allows slower air-rate configurations without a 10s dead wait.
 static constexpr uint32_t PEER_TIMEOUT_MS = 20000;
-static constexpr uint32_t HEARTBEAT_INTERVAL_MS = 3000;
+static constexpr uint32_t HEARTBEAT_INTERVAL_MS = 5000;
+static constexpr uint32_t TEXT_ACK_TIMEOUT_MS = 1400;
+static constexpr uint8_t MAX_TEXT_ATTEMPTS = 3;
 static uint32_t nextHeartbeatTxMs=0;
 static constexpr uint8_t RADIO_BROADCAST_ADDRESS = 0xFF;
 static uint16_t nextTextId=1, activeTextId=0;
@@ -29,7 +31,7 @@ static uint32_t lastPeerSeenMs=0;
 static uint32_t peerFramesRx=0;
 static uint8_t lastPeerPacketType=0;
 static uint32_t radioFramesRx=0, radioFramesTx=0, radioCrcErrors=0;
-static uint32_t radioBytesRx=0, radioBytesTx=0;
+static uint32_t radioBytesRx=0, radioBytesTx=0, radioAcksRx=0;
 static uint8_t radioFrame[MAX_RADIO_FRAME];
 static size_t radioFrameUsed=0, radioFrameExpected=0;
 
@@ -280,7 +282,7 @@ static void handleRadioFrame(const uint8_t *f,size_t n){
       return;
     }
   }
-  if(type==4){ if(id==activeTextId && seq==0 && total==1 && len==0) textAcked=true; return; }
+  if(type==4){ if(id==activeTextId && seq==0 && total==1 && len==0) { textAcked=true; radioAcksRx++; } return; }
   if(type==5){
     if(!len || total!=1 || seq!=0) return;
     String location="LOC|";
@@ -339,36 +341,15 @@ void startHttpsServer() {
 }
 
 void initRadio() {
-  // DX-LR02-900T22D: configure both radios to LEVEL5 (18,229 bit/s).
-  // This is ~8.5x the factory LEVEL2 rate while retaining the manual's
-  // indicative 2.4 km open-area range. Both ends must use the same level.
-  pinMode(Pins::LORA_M0,INPUT); pinMode(Pins::LORA_M1,INPUT);
+  // Keep the DX-LR32 in its existing transparent mode. Do not send +++ or
+  // alter channel/air-rate settings during normal boot.
+  pinMode(Pins::LORA_M0,INPUT);
+  pinMode(Pins::LORA_M1,INPUT);
+  LoRaSerial.setRxBufferSize(1024);
   LoRaSerial.begin(Settings::LORA_UART_BAUD,SERIAL_8N1,Pins::LORA_RX,Pins::LORA_TX);
-  delay(250);
+  delay(50);
   while(LoRaSerial.available()) LoRaSerial.read();
-  LoRaSerial.write("+++");
-  LoRaSerial.flush();
-  delay(350);
-  String entry;
-  uint32_t waitStart=millis();
-  while(millis()-waitStart<900) { while(LoRaSerial.available()) entry+=(char)LoRaSerial.read(); delay(5); }
-  if(entry.indexOf("Entry AT")>=0 || entry.indexOf("Entry")>=0) {
-    LoRaSerial.print("AT+LEVEL5\r\n");
-    LoRaSerial.flush();
-    delay(250);
-    String response;
-    waitStart=millis();
-    while(millis()-waitStart<900) { while(LoRaSerial.available()) response+=(char)LoRaSerial.read(); delay(5); }
-    Serial.printf("[LORA] LEVEL5 configuration response: %s\n",response.c_str());
-    LoRaSerial.write("+++");
-    LoRaSerial.flush();
-    Serial.println("[LORA] Exiting AT mode; radio will restart with LEVEL5");
-    delay(1400);
-  } else {
-    // Do not send another +++ blindly: it toggles AT mode rather than being idempotent.
-    Serial.printf("[LORA] AT entry not confirmed; leaving radio untouched. Response: %s\n",entry.c_str());
-  }
-  Serial.printf("[LORA] UART %u baud; target air rate LEVEL5 (18,229 bit/s)\n",Settings::LORA_UART_BAUD);
+  Serial.printf("[LORA] Transparent UART ready at %lu baud; module RF settings left unchanged\\n",(unsigned long)Settings::LORA_UART_BAUD);
 }
 void initGps() {
   gpsSerial.setRxBufferSize(1024);
@@ -441,10 +422,10 @@ static void serviceRadioJob(){
   if(controlCount || (int32_t)(millis()-nextControlTxMs)<0)return;
   if(!txJobType)return;
   const uint32_t now=millis();
-  if(txJobStatus==1){txJobAttempt=1;textAcked=false;sendRadioFrame(3,txJobId,0,1,(const uint8_t*)txTextBuffer,txTextLength);txJobStatus=2;txJobDeadline=now+3000;return;}
+  if(txJobStatus==1){txJobAttempt=1;textAcked=false;sendRadioFrame(3,txJobId,0,1,(const uint8_t*)txTextBuffer,txTextLength);txJobStatus=2;txJobDeadline=now+TEXT_ACK_TIMEOUT_MS;return;}
   if(txJobStatus!=2)return;
   if(textAcked){txJobStatus=3;txJobType=0;textTxActive=false;return;}
-  if((int32_t)(now-txJobDeadline)>=0){if(txJobAttempt>=3){txJobStatus=4;txJobType=0;textTxActive=false;return;}txJobAttempt++;textAcked=false;sendRadioFrame(3,txJobId,0,1,(const uint8_t*)txTextBuffer,txTextLength);txJobDeadline=now+3000;}
+  if((int32_t)(now-txJobDeadline)>=0){if(txJobAttempt>=MAX_TEXT_ATTEMPTS){txJobStatus=4;txJobType=0;textTxActive=false;return;}txJobAttempt++;textAcked=false;sendRadioFrame(3,txJobId,0,1,(const uint8_t*)txTextBuffer,txTextLength);txJobDeadline=now+TEXT_ACK_TIMEOUT_MS;}
 }
 
 void serviceGps() {

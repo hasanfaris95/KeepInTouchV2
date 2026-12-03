@@ -1,4 +1,5 @@
 #include <Arduino.h>
+#include <stdlib.h>
 #include <WiFi.h>
 #include <Wire.h>
 #include <TinyGPSPlus.h>
@@ -208,7 +209,7 @@ static esp_err_t readReceiptHandler(httpd_req_t *req){
   if(n!=(int)req->content_len){httpd_resp_send_err(req,HTTPD_400_BAD_REQUEST,"Invalid message ID");return ESP_FAIL;}
   char *end=nullptr;
   const unsigned long parsed=strtoul(body,&end,10);
-  if(end==body || *end!='\\0' || parsed==0 || parsed>65535){
+  if(end==body || *end!='\0' || parsed==0 || parsed>65535){
     httpd_resp_send_err(req,HTTPD_400_BAD_REQUEST,"Invalid message ID"); return ESP_FAIL;
   }
   if(!queueControlFrame(8,(uint16_t)parsed,0,1)){

@@ -66,7 +66,8 @@ TinyGPSPlus gps;
 Adafruit_SSD1306 display(Settings::OLED_WIDTH, Settings::OLED_HEIGHT, &Wire, -1);
 bool oledReady = false;
 String radioLine;
-String messageQueue[MESSAGE_QUEUE_SIZE];
+struct QueuedMessage { uint16_t id; String text; };
+QueuedMessage messageQueue[MESSAGE_QUEUE_SIZE];
 size_t queueHead = 0, queueCount = 0;
 uint32_t lastRadioByte=0, lastScreen=0, lastStatus=0;
 uint32_t gpsCharacters=0, gpsLastCharMs=0;
@@ -93,7 +94,7 @@ static esp_err_t sendAsset(httpd_req_t *req,const char *type,const char *body) {
 static esp_err_t rootHandler(httpd_req_t *req) { return sendAsset(req,"text/html; charset=utf-8",KIT_INDEX_HTML); }
 static esp_err_t cssHandler(httpd_req_t *req) { return sendAsset(req,"text/css; charset=utf-8",KIT_STYLE_CSS); }
 static esp_err_t appJsHandler(httpd_req_t *req) { return sendAsset(req,"application/javascript; charset=utf-8",KIT_APP_JS); }
-void queueIncomingMessage(const String &message) {
+void queueIncomingMessage(const String &message,uint16_t id) {
   if (!message.length()) return;
   size_t index;
   if (queueCount < MESSAGE_QUEUE_SIZE) {
@@ -103,7 +104,8 @@ void queueIncomingMessage(const String &message) {
     index = queueHead;
     queueHead = (queueHead + 1) % MESSAGE_QUEUE_SIZE;
   }
-  messageQueue[index] = message;
+  messageQueue[index].id = id;
+  messageQueue[index].text = message;
 }
 
 String jsonEscape(const String &input) {
@@ -189,12 +191,31 @@ static esp_err_t sendMessageHandler(httpd_req_t *req) {
   return sendText(req,"application/json; charset=utf-8",String("{\"ok\":true,\"queued\":true,\"jobId\":")+txJobId+"}");
 }
 static esp_err_t txStatusHandler(httpd_req_t *req){
-  const char *state=txJobStatus==1?"queued":txJobStatus==2?"sending":txJobStatus==3?"delivered":txJobStatus==4?"failed":"idle";
+  const char *state=txJobStatus==1?"queued":txJobStatus==2?"sending":txJobStatus==3?"delivered":txJobStatus==4?"failed":txJobStatus==5?"read":"idle";
   const uint16_t total=txJobId?1:0;
-  const uint16_t completed=txJobStatus==3?1:0;
-  const uint8_t percent=total?(uint8_t)min((uint32_t)100,(uint32_t)completed*100/total):(txJobStatus==3?100:0);
-  String body=String("{\"jobId\":")+txJobId+",\"state\":\""+state+"\",\"ok\":"+(txJobStatus==3?"true":"false")+",\"type\":\""+(txJobType==1?"text":"none")+"\",\"progress\":"+percent+",\"sentChunks\":"+completed+",\"totalChunks\":"+total+",\"attempt\":"+txJobAttempt+"}";
+  const uint16_t completed=(txJobStatus==3||txJobStatus==5)?1:0;
+  const uint8_t percent=total?(uint8_t)min((uint32_t)100,(uint32_t)completed*100/total):(completed?100:0);
+  String body=String("{\"jobId\":")+txJobId+",\"state\":\""+state+"\",\"ok\":"+(completed?"true":"false")+",\"type\":\""+(txJobType==1?"text":"none")+"\",\"progress\":"+percent+",\"sentChunks\":"+completed+",\"totalChunks\":"+total+",\"attempt\":"+txJobAttempt+"}";
   return sendText(req,"application/json; charset=utf-8",body);
+}
+
+static esp_err_t readReceiptHandler(httpd_req_t *req){
+  if(req->content_len==0 || req->content_len>=7){
+    httpd_resp_send_err(req,HTTPD_400_BAD_REQUEST,"Invalid message ID"); return ESP_FAIL;
+  }
+  char body[8]={0};
+  const int n=httpd_req_recv(req,body,req->content_len);
+  if(n!=(int)req->content_len){httpd_resp_send_err(req,HTTPD_400_BAD_REQUEST,"Invalid message ID");return ESP_FAIL;}
+  char *end=nullptr;
+  const unsigned long parsed=strtoul(body,&end,10);
+  if(end==body || *end!='\\0' || parsed==0 || parsed>65535){
+    httpd_resp_send_err(req,HTTPD_400_BAD_REQUEST,"Invalid message ID"); return ESP_FAIL;
+  }
+  if(!queueControlFrame(8,(uint16_t)parsed,0,1)){
+    httpd_resp_set_status(req,"503 Service Unavailable");
+    return sendText(req,"application/json; charset=utf-8","{\"ok\":false,\"error\":\"Radio control queue is full\"}");
+  }
+  return sendText(req,"application/json; charset=utf-8","{\"ok\":true,\"queued\":true}");
 }
 
 static uint16_t messageChecksum(const uint8_t *data,size_t len) {
@@ -218,7 +239,8 @@ static esp_err_t messagesHandler(httpd_req_t *req) {
   String body="{\"messages\":[";
   for (size_t i=0; i<queueCount; ++i) {
     if (i) body += ',';
-    body += '"'; body += jsonEscape(messageQueue[(queueHead+i)%MESSAGE_QUEUE_SIZE]); body += '"';
+    const QueuedMessage &message=messageQueue[(queueHead+i)%MESSAGE_QUEUE_SIZE];
+    body += "{\"id\":" + String(message.id) + ",\"text\":\"" + jsonEscape(message.text) + "\"}";
   }
   body += "]}";
   queueHead=0; queueCount=0;
@@ -284,11 +306,18 @@ static void handleRadioFrame(const uint8_t *f,size_t n){
     }
   }
   if(type==4){ if(id==activeTextId && seq==0 && total==1 && len==0) { textAcked=true; radioAcksRx++; } return; }
+  if(type==8){
+    if(len==0 && seq==0 && total==1 && id==txJobId && txJobStatus==3){
+      txJobStatus=5;
+      Serial.printf("[TEXT] Read receipt received for message %u\\n",id);
+    }
+    return;
+  }
   if(type==5){
     if(!len || total!=1 || seq!=0) return;
     String location="LOC|";
     for(uint8_t i=0;i<len;i++) location+=(char)f[14+i];
-    queueIncomingMessage(location);
+    queueIncomingMessage(location,id);
     Serial.printf("[LOCATION] Received location packet %u\\n",id);
     return;
   }
@@ -298,7 +327,7 @@ static void handleRadioFrame(const uint8_t *f,size_t n){
     if(!wasTextReceived(id,checksum)) {
       String message; message.reserve(len);
       for(uint8_t i=0;i<len;i++) message+=(char)f[14+i];
-      queueIncomingMessage(message); rememberTextReceived(id,checksum);
+      queueIncomingMessage(message,id); rememberTextReceived(id,checksum);
       Serial.printf("[TEXT] Received and queued %u (%u bytes)\\n",id,len);
     } else Serial.printf("[TEXT] Duplicate %u ignored; re-ACKing\\n",id);
     // ACK both new and duplicate packets so a lost ACK does not duplicate chat bubbles.
@@ -335,6 +364,7 @@ void startHttpsServer() {
   uri.uri="/api/status"; uri.handler=statusHandler; httpd_register_uri_handler(httpsServer,&uri);
   uri.uri="/api/messages"; uri.handler=messagesHandler; httpd_register_uri_handler(httpsServer,&uri);
   uri.uri="/api/tx/status"; uri.handler=txStatusHandler; httpd_register_uri_handler(httpsServer,&uri);
+  uri.uri="/api/message/read"; uri.handler=readReceiptHandler; httpd_register_uri_handler(httpsServer,&post);
   httpd_uri_t post={}; post.method=HTTP_POST;
   post.uri="/api/message"; post.handler=sendMessageHandler; httpd_register_uri_handler(httpsServer,&post);
   post.uri="/api/location/share"; post.handler=shareLocationHandler; httpd_register_uri_handler(httpsServer,&post);

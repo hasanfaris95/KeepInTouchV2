@@ -369,10 +369,10 @@ void startHttpsServer() {
   uri.uri="/api/status"; uri.handler=statusHandler; httpd_register_uri_handler(httpsServer,&uri);
   uri.uri="/api/messages"; uri.handler=messagesHandler; httpd_register_uri_handler(httpsServer,&uri);
   uri.uri="/api/tx/status"; uri.handler=txStatusHandler; httpd_register_uri_handler(httpsServer,&uri);
-  uri.uri="/api/message/read"; uri.handler=readReceiptHandler; httpd_register_uri_handler(httpsServer,&post);
   httpd_uri_t post={}; post.method=HTTP_POST;
   post.uri="/api/message"; post.handler=sendMessageHandler; httpd_register_uri_handler(httpsServer,&post);
   post.uri="/api/location/share"; post.handler=shareLocationHandler; httpd_register_uri_handler(httpsServer,&post);
+  post.uri="/api/message/read"; post.handler=readReceiptHandler; httpd_register_uri_handler(httpsServer,&post);
   Serial.println("[HTTPS] Local web server ready at https://192.168.4.1");
 }
 

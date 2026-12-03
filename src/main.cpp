@@ -17,11 +17,16 @@ static constexpr size_t MAX_RADIO_PAYLOAD = 216; // 14-byte addressed KT header 
 static constexpr size_t MAX_RADIO_FRAME = 14 + MAX_RADIO_PAYLOAD;
 // Half-duplex DX-LR02: stop-and-wait ACKs prevent radio collisions.
 // 5s allows slower air-rate configurations without a 10s dead wait.
-static constexpr uint32_t PEER_TIMEOUT_MS = 20000;
-static constexpr uint32_t HEARTBEAT_INTERVAL_MS = 5000;
-static constexpr uint32_t TEXT_ACK_TIMEOUT_MS = 1400;
+static constexpr uint32_t PEER_TIMEOUT_MS = 8000;
+static constexpr uint32_t HEARTBEAT_INTERVAL_MS = 2500;
+static constexpr uint32_t TEXT_ACK_TIMEOUT_MS = 3000;
 static constexpr uint8_t MAX_TEXT_ATTEMPTS = 3;
 static uint32_t nextHeartbeatTxMs=0;
+static uint16_t heartbeatSequence=0;
+static uint16_t lastHeartbeatReplySequence=0;
+static uint32_t heartbeatSentAtMs=0;
+static uint32_t lastHeartbeatRttMs=0xFFFFFFFFUL;
+static uint32_t lastPeerHeartbeatMs=0;
 static constexpr uint8_t RADIO_BROADCAST_ADDRESS = 0xFF;
 static uint16_t nextTextId=1, activeTextId=0;
 static volatile bool textTxActive=false;
@@ -45,6 +50,7 @@ static constexpr uint8_t CONTROL_QUEUE_SIZE=8;
 static PendingControlFrame controlQueue[CONTROL_QUEUE_SIZE];
 static uint8_t controlHead=0, controlCount=0;
 static uint32_t nextControlTxMs=0;
+static constexpr uint32_t RADIO_TURNAROUND_GAP_MS=150;
 static bool queueControlFrame(uint8_t type,uint16_t id,uint16_t seq,uint16_t total) {
   if(controlCount>=CONTROL_QUEUE_SIZE) return false;
   uint8_t tail=(controlHead+controlCount)%CONTROL_QUEUE_SIZE;
@@ -58,7 +64,7 @@ static void serviceControlQueue() {
   controlHead=(controlHead+1)%CONTROL_QUEUE_SIZE;
   controlCount--;
   sendRadioFrame(f.type,f.id,f.seq,f.total,nullptr,0);
-  nextControlTxMs=millis()+12; // brief turnaround gap between control packets
+  nextControlTxMs=millis()+RADIO_TURNAROUND_GAP_MS; // allow the half-duplex radio to turn around
 }
 
 HardwareSerial LoRaSerial(1);
@@ -142,8 +148,8 @@ static esp_err_t statusHandler(httpd_req_t *req) {
     ",\"radioTx\":" + String(radioFramesTx) +
     ",\"radioCrcErrors\":" + String(radioCrcErrors) +
     ",\"radioAcksRx\":" + String(radioAcksRx) +
-    ",\"peerOnline\":" + String(lastPeerSeenMs && millis()-lastPeerSeenMs<PEER_TIMEOUT_MS ? "true" : "false") +
-    ",\"peerLastSeenMs\":" + String(lastPeerSeenMs ? millis()-lastPeerSeenMs : 0xFFFFFFFFUL) +
+    ",\"peerOnline\":" + String(lastPeerHeartbeatMs && millis()-lastPeerHeartbeatMs<PEER_TIMEOUT_MS ? "true" : "false") +
+    ",\"peerLastSeenMs\":" + String(lastPeerHeartbeatMs ? millis()-lastPeerHeartbeatMs : 0xFFFFFFFFUL) +
     ",\"peerRxFrames\":" + String(peerFramesRx) +
     ",\"peerLastPacketType\":" + String(lastPeerPacketType) +
     ",\"peer\":\""+(String(KEEPINTOUCH_DEVICE_ID)=="KIT-001"?"KIT-002":"KIT-001")+"\"}";
@@ -297,16 +303,25 @@ static void handleRadioFrame(const uint8_t *f,size_t n){
   lastPeerSeenMs=millis();
   lastPeerPacketType=type;
   if(type==6){
-    if(len==0 && seq==0 && total==1){
-      // Either board may initiate discovery; every valid ping gets one reply.
-      Serial.println("[PEER] Heartbeat received; replying");
-      if(!queueControlFrame(7,0,0,1)) Serial.println("[RADIO] Control queue full; heartbeat reply dropped");
+    if(len==0 && total==1){
+      // KIT-001 is the sole heartbeat initiator. KIT-002 replies to avoid
+      // simultaneous transparent-mode transmissions colliding on air.
+      lastPeerHeartbeatMs=millis();
+      Serial.printf("[PEER] Heartbeat %u received; queuing pong\\n",seq);
+      if(!queueControlFrame(7,id,seq,1)) Serial.println("[RADIO] Control queue full; heartbeat reply dropped");
       return;
     }
   }
   if(type==7){
-    if(len==0 && seq==0 && total==1){
-      Serial.println("[PEER] Heartbeat reply received");
+    if(len==0 && total==1){
+      lastPeerHeartbeatMs=millis();
+      if(seq==heartbeatSequence && heartbeatSentAtMs){
+        lastHeartbeatRttMs=millis()-heartbeatSentAtMs;
+        lastHeartbeatReplySequence=seq;
+        Serial.printf("[PEER] Pong %u received; RTT=%lu ms\\n",seq,(unsigned long)lastHeartbeatRttMs);
+      } else {
+        Serial.printf("[PEER] Heartbeat reply %u received\\n",seq);
+      }
       return;
     }
   }
@@ -507,14 +522,19 @@ void loop() {
   serviceRadio();
   serviceRadioJob();
   updateDisplay();
-  // Randomized discovery intervals prevent two identically flashed boards
-  // from repeatedly transmitting heartbeats at the same instant.
-  if(!nextHeartbeatTxMs) nextHeartbeatTxMs=millis()+300+(esp_random()%1700);
-  if(!txJobType && !textTxActive &&
+  // KIT-001 owns the ping schedule; KIT-002 only answers. This prevents
+  // two transparent-mode radios from transmitting at the same time.
+  if(KEEPINTOUCH_DEVICE_NUM==1 && !nextHeartbeatTxMs)
+    nextHeartbeatTxMs=millis()+500;
+  if(KEEPINTOUCH_DEVICE_NUM==1 && !txJobType && !textTxActive &&
+     controlCount==0 && (int32_t)(millis()-nextControlTxMs)>=0 &&
      (int32_t)(millis()-nextHeartbeatTxMs)>=0) {
-    sendRadioFrame(6,0,0,1,nullptr,0);
-    nextHeartbeatTxMs=millis()+HEARTBEAT_INTERVAL_MS+(esp_random()%1200);
-    Serial.printf("[PEER] Heartbeat sent; local identity %s (broadcast)\\n",KEEPINTOUCH_DEVICE_ID);
+    heartbeatSequence++;
+    if(!heartbeatSequence) heartbeatSequence=1;
+    heartbeatSentAtMs=millis();
+    sendRadioFrame(6,0,heartbeatSequence,1,nullptr,0);
+    nextHeartbeatTxMs=millis()+HEARTBEAT_INTERVAL_MS;
+    Serial.printf("[PEER] Ping %u sent by KIT-001\\n",heartbeatSequence);
   }
   if(millis()-lastStatus>5000) {
     lastStatus=millis(); Serial.print("[STATUS] AP clients="); Serial.print(WiFi.softAPgetStationNum());

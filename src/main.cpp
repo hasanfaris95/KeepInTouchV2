@@ -23,7 +23,6 @@ static constexpr uint32_t TEXT_ACK_TIMEOUT_MS = 3000;
 static constexpr uint8_t MAX_TEXT_ATTEMPTS = 3;
 static uint32_t nextHeartbeatTxMs=0;
 static uint16_t heartbeatSequence=0;
-static uint16_t lastHeartbeatReplySequence=0;
 static uint32_t heartbeatSentAtMs=0;
 static uint32_t lastHeartbeatRttMs=0xFFFFFFFFUL;
 static uint32_t lastPeerHeartbeatMs=0;
@@ -317,7 +316,6 @@ static void handleRadioFrame(const uint8_t *f,size_t n){
       lastPeerHeartbeatMs=millis();
       if(seq==heartbeatSequence && heartbeatSentAtMs){
         lastHeartbeatRttMs=millis()-heartbeatSentAtMs;
-        lastHeartbeatReplySequence=seq;
         Serial.printf("[PEER] Pong %u received; RTT=%lu ms\\n",seq,(unsigned long)lastHeartbeatRttMs);
       } else {
         Serial.printf("[PEER] Heartbeat reply %u received\\n",seq);

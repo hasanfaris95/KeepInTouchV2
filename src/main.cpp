@@ -205,8 +205,12 @@ static esp_err_t readReceiptHandler(httpd_req_t *req){
     httpd_resp_send_err(req,HTTPD_400_BAD_REQUEST,"Invalid message ID"); return ESP_FAIL;
   }
   char body[8]={0};
-  const int n=httpd_req_recv(req,body,req->content_len);
-  if(n!=(int)req->content_len){httpd_resp_send_err(req,HTTPD_400_BAD_REQUEST,"Invalid message ID");return ESP_FAIL;}
+  size_t received=0;
+  while(received<req->content_len){
+    const int n=httpd_req_recv(req,body+received,req->content_len-received);
+    if(n<=0){httpd_resp_send_err(req,HTTPD_400_BAD_REQUEST,"Invalid message ID");return ESP_FAIL;}
+    received+=(size_t)n;
+  }
   char *end=nullptr;
   const unsigned long parsed=strtoul(body,&end,10);
   if(end==body || *end!='\0' || parsed==0 || parsed>65535){

@@ -116,3 +116,10 @@ html,body,.app-shell,.workspace,.view-stack,.view{background:#fff;color:var(--te
 .location-card,.device-card,.settings-group,.info-panel,.gps-diagnostics,.peer-card,.radio-diagnostics{background:#fff!important;border-color:var(--line)}
 .peer-card{box-shadow:0 1px 3px #17251a0a}
 .gps-chart-wrap{background:#f8faf8;border-color:var(--line)}
+
+/* Nearby peer presence and opt-in haptic alert. */
+.nearby-status{display:flex;align-items:center;gap:11px;padding:12px 14px;margin:0 0 12px;border:1px solid var(--line);border-radius:12px;background:#f7f9f7}
+.nearby-status b{display:block;font-size:12px;color:var(--text)}
+.nearby-status small{display:block;margin-top:3px;color:var(--muted);font-size:10px;line-height:1.4}
+.nearby-dot{width:9px;height:9px;flex:0 0 9px;border-radius:50%;background:#a0a8a1}
+.nearby-status.online .nearby-dot{background:var(--green);box-shadow:0 0 0 4px #28784b18}

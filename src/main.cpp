@@ -61,7 +61,7 @@ static void serviceControlQueue() {
 }
 
 HardwareSerial LoRaSerial(1);
-HardwareSerial gpsSerial(0); // Dedicated ESP32-C3 UART; USB CDC remains on Serial.
+HardwareSerial gpsSerial(0); // GPS UART0 is remapped to GPIO2/3; USB CDC remains on Serial.
 TinyGPSPlus gps;
 Adafruit_SSD1306 display(Settings::OLED_WIDTH, Settings::OLED_HEIGHT, &Wire, -1);
 bool oledReady = false;
@@ -355,7 +355,7 @@ void initRadio() {
 void initGps() {
   gpsSerial.setRxBufferSize(1024);
   gpsSerial.begin(Settings::GPS_BAUD,SERIAL_8N1,Pins::GPS_RX,Pins::GPS_TX);
-  Serial.printf("[GPS] Hardware UART0 started at %lu baud; GPS TX -> XIAO D0/GPIO%d, GPS RX <- XIAO D1/GPIO%d\\n",Settings::GPS_BAUD,Pins::GPS_RX,Pins::GPS_TX);
+  Serial.printf("[GPS] Hardware UART0 started at %lu baud; GPS TX -> GPIO%d, GPS RX <- GPIO%d\\n",Settings::GPS_BAUD,Pins::GPS_RX,Pins::GPS_TX);
 }
 void initDisplay() {
   Wire.begin(Pins::OLED_SDA,Pins::OLED_SCL);

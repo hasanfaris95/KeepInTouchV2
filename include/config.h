@@ -13,17 +13,18 @@
   #endif
 #endif
 
-// Pin map carried forward from the previous KeepInTouch starter.
-// Verify these connections against your actual wiring before powering peripherals.
+// ESP32-C3 SuperMini pin map. UART pins are assigned through the GPIO matrix.
+// GPIO2 is a strapping pin; ensure the attached GPS TX line does not prevent boot.
+// Verify the silkscreen on the exact SuperMini revision before connecting power.
 namespace Pins {
-  constexpr int GPS_RX = 2;       // XIAO D0 <- GPS TX
-  constexpr int GPS_TX = 3;       // XIAO D1 -> GPS RX
-  constexpr int LORA_RX = 20;     // XIAO D7 <- LoRa TX
-  constexpr int LORA_TX = 21;     // XIAO D6 -> LoRa RX
-  constexpr int LORA_M0 = 4;      // XIAO D2
-  constexpr int LORA_M1 = 5;      // XIAO D3
-  constexpr int OLED_SDA = 6;     // XIAO D4
-  constexpr int OLED_SCL = 7;     // XIAO D5
+  constexpr int GPS_RX = 2;       // ESP32 RX <- GPS TX (UART0)
+  constexpr int GPS_TX = 3;       // ESP32 TX -> GPS RX (UART0)
+  constexpr int LORA_RX = 20;     // ESP32 RX <- LoRa TX (UART1)
+  constexpr int LORA_TX = 21;     // ESP32 TX -> LoRa RX (UART1)
+  constexpr int LORA_M0 = 4;      // LoRa mode pin M0 (if used)
+  constexpr int LORA_M1 = 5;      // LoRa mode pin M1 (if used)
+  constexpr int OLED_SDA = 6;     // OLED I2C SDA
+  constexpr int OLED_SCL = 7;     // OLED I2C SCL
 }
 
 namespace Settings {

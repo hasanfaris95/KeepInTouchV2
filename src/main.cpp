@@ -312,9 +312,13 @@ void startAccessPoint() {
   IPAddress ip(192,168,4,1), gateway(192,168,4,1), subnet(255,255,255,0);
   WiFi.softAPConfig(ip,gateway,subnet);
   String ssid=String("KeepInTouch-")+KEEPINTOUCH_DEVICE_ID;
-  bool ok=WiFi.softAP(ssid.c_str(),AP_PASSWORD,6,false,4);
-  Serial.printf("[WIFI] AP %s: %s\n",ssid.c_str(),ok?"started":"FAILED");
-  Serial.printf("[WIFI] Join network; open https://%s\n",WiFi.softAPIP().toString().c_str());
+  // Use separate 2.4 GHz channels so nearby kits do not compete on channel 6.
+  // KIT-001 uses channel 1; KIT-002 uses channel 11.
+  const uint8_t apChannel = (KEEPINTOUCH_DEVICE_NUM == 1) ? 1 : 11;
+  bool ok=WiFi.softAP(ssid.c_str(),AP_PASSWORD,apChannel,false,4);
+  Serial.printf("[WIFI] AP %s channel=%u: %s\\n",ssid.c_str(),apChannel,ok?"started":"FAILED");
+  Serial.printf("[WIFI] AP MAC %s\\n",WiFi.softAPmacAddress().c_str());
+  Serial.printf("[WIFI] Join network; open https://%s\\n",WiFi.softAPIP().toString().c_str());
 }
 
 void startHttpsServer() {
